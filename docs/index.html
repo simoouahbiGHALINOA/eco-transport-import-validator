@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Strict CSV import validation for transport vehicles, routes, shipments, and stops.">
+  <title>Transport Import Validator | ECO-SYS</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#07111f;color:#e8f0fa;font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 5%,#123b4a 0,transparent 34rem),#07111f}
+    a{color:#71e1cf}
+    main{max-width:1040px;margin:auto;padding:56px 24px 72px}
+    .eyebrow{color:#71e1cf;text-transform:uppercase;letter-spacing:.16em;font-size:.76rem;font-weight:800}
+    h1{max-width:780px;font-size:clamp(2.4rem,7vw,5rem);line-height:1.04;letter-spacing:-.055em;margin:16px 0}
+    .lead{max-width:680px;color:#a8b8cb;font-size:1.12rem;line-height:1.7}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 42px}
+    .button{display:inline-block;padding:11px 16px;border:1px solid #2a4357;border-radius:10px;text-decoration:none;font-weight:750;background:#0d1b2b}
+    .button.primary{background:#71e1cf;border-color:#71e1cf;color:#07201f}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+    .card{padding:20px;border:1px solid #1c3448;border-radius:15px;background:#0a1828}
+    .card h2{margin:0 0 10px;font-size:1.12rem}
+    .card p,.note{margin:0;color:#9eafc3;line-height:1.6}
+    .section{margin-top:42px}
+    h2{letter-spacing:-.025em}
+    pre{overflow:auto;padding:18px;border:1px solid #1c3448;border-radius:12px;background:#091523;color:#d9e7f6}
+    footer{margin-top:48px;color:#8296ab;font-size:.9rem}
+    @media(max-width:600px){main{padding:38px 18px 56px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">ECO-SYS · Transport operations</div>
+  <h1>Make every transport import auditable.</h1>
+  <p class="lead">A strict TypeScript CSV validator for vehicle, route, shipment, and stop records. Get typed accepted rows, precise row diagnostics, and deterministic reports before importing data into your transport platform.</p>
+  <div class="actions">
+    <a class="button primary" href="https://github.com/simoouahbiGHALINOA/eco-transport-import-validator">View repository</a>
+    <a class="button" href="architecture.md">Read architecture</a>
+    <a class="button" href="chat.html">Project chat</a>
+  </div>
+  <section class="grid" aria-label="Supported import types">
+    <article class="card"><h2>Vehicles</h2><p>Registration, make/model, positive capacity, status, and unique vehicle identifiers.</p></article>
+    <article class="card"><h2>Routes</h2><p>Origins, destinations, positive distances, active flags, and distinct endpoints.</p></article>
+    <article class="card"><h2>Shipments</h2><p>Required route/vehicle references, positive weights, and controlled status values.</p></article>
+    <article class="card"><h2>Stops</h2><p>Route sequence, location, and timezone-qualified ISO 8601 arrival times.</p></article>
+  </section>
+  <section class="section">
+    <h2>Bounded by design</h2>
+    <p class="note">Imports default to a 2 MiB file limit, 10,000 rows, 16,384 characters per field, and 1,000 diagnostics. CSV quoting and embedded newlines are supported; unknown columns, malformed records, and duplicate identifiers are reported.</p>
+  </section>
+  <section class="section">
+    <h2>Validate with one request</h2>
+    <pre><code>curl -X POST http://127.0.0.1:4173/imports/vehicles \
+  -H "Content-Type: text/csv" \
+  --data-binary @vehicles.csv</code></pre>
+    <p class="note">HTTP 200 returns a valid import report; HTTP 422 returns the same deterministic report with diagnostics for invalid rows.</p>
+  </section>
+  <footer>Built with strict TypeScript and Node.js. The validator is a local library and HTTP adapter; it does not persist or mutate imported records.</footer>
+</main>
+</body>
+</html>

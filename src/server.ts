@@ -1,63 +1,77 @@
-import { createServer, IncomingMessage, ServerResponse } from "node:http";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+import { DEFAULT_IMPORT_LIMITS, validateCsvImport, type ImportKind } from "./import-validator.js";
 
 const port = Number(process.env.PORT ?? 4173);
-const dataDirectory = path.resolve(process.env.ECO_DATA_DIR ?? ".data");
-const dataFile = path.join(dataDirectory, "transport-import-validator.json");
-type RecordItem = { id: string; status: string; createdAt: string; [key: string]: unknown };
+const importPaths: Readonly<Record<string, ImportKind>> = Object.freeze({
+  "/imports/vehicles": "vehicle",
+  "/imports/routes": "route",
+  "/imports/shipments": "shipment",
+  "/imports/stops": "stop",
+});
 
-async function load(): Promise<RecordItem[]> {
-  await mkdir(dataDirectory, { recursive: true });
-  try {
-    return JSON.parse(await readFile(dataFile, "utf8")) as RecordItem[];
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
+class RequestError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
   }
-}
-
-async function save(records: RecordItem[]): Promise<void> {
-  await mkdir(dataDirectory, { recursive: true });
-  const temporary = dataFile + ".tmp";
-  await writeFile(temporary, JSON.stringify(records, null, 2), "utf8");
-  await mkdir(dataDirectory, { recursive: true });
-  const { rename } = await import("node:fs/promises");
-  await rename(temporary, dataFile);
 }
 
 function send(response: ServerResponse, status: number, body: unknown): void {
-  response.writeHead(status, { "content-type": "application/json" });
+  response.writeHead(status, { "content-type": "application/json; charset=utf-8" });
   response.end(JSON.stringify(body));
 }
 
-async function body(request: IncomingMessage): Promise<RecordItem> {
-  let text = "";
-  for await (const chunk of request) text += chunk;
-  const value = JSON.parse(text) as Partial<RecordItem>;
-  if (typeof value.id !== "string" || !value.id.trim()) throw new Error("id is required");
-  if (typeof value.status !== "string" || !value.status.trim()) throw new Error("status is required");
-  return { id: value.id.trim(), status: value.status.trim(), createdAt: new Date().toISOString(), ...value };
+async function readCsv(request: IncomingMessage): Promise<string> {
+  const maximum = DEFAULT_IMPORT_LIMITS.maxBytes;
+  const contentType = request.headers["content-type"]?.split(";", 1)[0].trim().toLowerCase();
+  if (contentType !== "text/csv") throw new RequestError("Content-Type must be text/csv", 415);
+  const declaredLength = Number(request.headers["content-length"] ?? 0);
+  if (declaredLength > maximum) {
+    request.resume();
+    throw new RequestError(`request exceeds the ${maximum}-byte limit`, 413);
+  }
+
+  const chunks: Buffer[] = [];
+  let length = 0;
+  for await (const chunk of request) {
+    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    length += bytes.length;
+    if (length > maximum) {
+      request.resume();
+      throw new RequestError(`request exceeds the ${maximum}-byte limit`, 413);
+    }
+    chunks.push(bytes);
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks));
+  } catch {
+    throw new RequestError("request body must be valid UTF-8", 400);
+  }
 }
 
-const server = createServer(async (request, response) => {
-  try {
-    if (request.method === "GET" && request.url === "/health") return send(response, 200, { status: "ok", service: "eco-transport-import-validator" });
-    if (request.url === "/vehicles") {
-      const records = await load();
-      if (request.method === "GET") return send(response, 200, { records });
-      if (request.method === "POST") {
-        const record = await body(request);
-        if (records.some((item) => item.id === record.id)) return send(response, 409, { error: "id already exists" });
-        records.push(record);
-        await save(records);
-        return send(response, 201, record);
+export function createApp(): Server {
+  return createServer(async (request, response) => {
+    try {
+      const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+      if (request.method === "GET" && pathname === "/health") {
+        return send(response, 200, { status: "ok", service: "eco-transport-import-validator" });
       }
+      if (request.method === "POST" && pathname in importPaths) {
+        const csv = await readCsv(request);
+        const report = validateCsvImport(importPaths[pathname], csv);
+        return send(response, report.valid ? 200 : 422, report);
+      }
+      return send(response, 404, { error: "not found" });
+    } catch (error) {
+      if (error instanceof RequestError) return send(response, error.status, { error: error.message });
+      return send(response, 500, { error: "internal server error" });
     }
-    send(response, 404, { error: "not found" });
-  } catch (error) {
-    send(response, 400, { error: error instanceof Error ? error.message : "invalid request" });
-  }
-});
+  });
+}
 
-server.listen(port, "127.0.0.1", () => console.log("eco-transport-import-validator listening on http://127.0.0.1:" + port));
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  createApp().listen(port, "127.0.0.1", () => {
+    console.log(`eco-transport-import-validator listening on http://127.0.0.1:${port}`);
+  });
+}
