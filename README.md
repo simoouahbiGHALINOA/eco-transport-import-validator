@@ -55,3 +55,15 @@ for related projects and shared tooling.
 [Repository](https://github.com/simoouahbiGHALINOA/eco-transport-import-validator) | [README](https://github.com/simoouahbiGHALINOA/eco-transport-import-validator#readme) | [License](https://github.com/simoouahbiGHALINOA/eco-transport-import-validator/blob/main/LICENSE)
 
 </div>
+
+<!-- ECO-SYS PROFILE START -->
+## 🌿 Project and live website
+
+**Transport Import Validator** - Strict TypeScript CSV validator for transport vehicles, routes, shipments, and stops with bounded imports and deterministic row diagnostics.
+
+🔗 **Website:** [https://simoouahbighalinoa.github.io/eco-transport-import-validator/](https://simoouahbighalinoa.github.io/eco-transport-import-validator/)
+
+🌍 This repository is part of ECO-SYS. Developers, researchers, educators, and community members are invited to explore the project, share feedback, improve documentation, and propose practical changes through issues and pull requests.
+
+✨ **Guiding values:** Open collaboration | clear documentation | reliable, useful software.
+<!-- ECO-SYS PROFILE END -->
