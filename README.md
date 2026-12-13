@@ -57,13 +57,13 @@ for related projects and shared tooling.
 </div>
 
 <!-- ECO-SYS PROFILE START -->
-## 🚚 📦 📥 ✅️ 🧰 🍋 🦉 Transport Import Validator
+## 🚚 Transport Import Validator
 
-**About:** Strict TypeScript CSV validator for transport vehicles, routes, shipments, and stops with bounded imports and deterministic row diagnostics.
+**About 📦:** Strict TypeScript CSV validator for transport vehicles, routes, shipments, and 📥 stops with bounded imports and deterministic row diagnostics. | ECO-SYS
 
-🔗 **Website:** [https://simoouahbighalinoa.github.io/eco-transport-import-validator/](https://simoouahbighalinoa.github.io/eco-transport-import-validator/)
+✅️ **Website:** [https://simoouahbighalinoa.github.io/eco-transport-import-validator/](https://simoouahbighalinoa.github.io/eco-transport-import-validator/)
 
-💻 **Contribute:** Developers, researchers, educators, and community members are invited to explore, share feedback, improve documentation, and propose practical changes through issues and pull requests.
+**Contribute 🧰:** Developers, researchers, educators, and community members are invited to explore, share feedback, improve documentation, and propose practical changes through issues and pull requests. 🍋
 
-✨ **Guiding values:** Open collaboration | clear documentation | reliable, useful software.
+🦉 **Guiding values:** Open collaboration | clear documentation | reliable, useful software.
 <!-- ECO-SYS PROFILE END -->
